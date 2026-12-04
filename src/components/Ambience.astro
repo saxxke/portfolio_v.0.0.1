@@ -86,7 +86,7 @@
       if (!ctx || !gain) return;
       window.clearTimeout(stopTimer);
       const playing = enabled && !document.hidden;
-      gain.gain.setTargetAtTime(playing ? .14 : 0, ctx.currentTime, playing ? .25 : .035);
+      gain.gain.setTargetAtTime(playing ? .65 : 0, ctx.currentTime, playing ? .09 : .035);
       if (playing) {
         void ctx.resume().catch(() => {
           enabled = false;
@@ -98,10 +98,17 @@
         stopTimer = window.setTimeout(() => ctx?.suspend(), 200);
       }
       button.setAttribute('aria-pressed', String(enabled));
-      label.textContent = enabled ? 'Sound on' : 'Sound off';
+      label.textContent = enabled && ctx.state === 'running' ? 'Sound on' : 'Sound off';
     };
     button.addEventListener('click', () => {
-      ctx ??= new AudioContext();
+      if (!ctx || ctx.state === 'closed') {
+        ctx = new AudioContext();
+        ctx.onstatechange = () => {
+          label.textContent = enabled && ctx?.state === 'running' ? 'Sound on' : 'Sound off';
+        };
+        void ctx.resume().catch(() => {});
+        gain = undefined;
+      }
       gain ??= rain(ctx);
       enabled = !enabled;
       sync();
