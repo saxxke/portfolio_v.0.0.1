@@ -1,0 +1,141 @@
+---
+import { projects } from '../data/projects';
+
+const destinations = [
+  { name: 'Home', href: '/#top', keywords: 'Kingshuk Adhikari', type: 'Section' },
+  { name: 'Selected work', href: '/#work', keywords: 'projects', type: 'Section' },
+  { name: 'About me', href: '/#about', keywords: 'education internship skills', type: 'Section' },
+  ...projects.map(({ name, slug, status, summary, sections }) => ({
+    name, href: `/work/${slug}/`, type: 'Project',
+    keywords: [status, summary, ...sections.flat()].join(' '),
+  })),
+];
+---
+<button hidden type="button" class="jump" aria-label="Search portfolio" aria-haspopup="dialog"
+  aria-controls="quick-jump" aria-keyshortcuts="Control+k Meta+k">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="10" cy="10" r="7"/><path d="m15.2 15.2 6 6" stroke-linecap="round"/>
+  </svg>
+  <kbd aria-hidden="true">Ctrl K</kbd>
+</button>
+<dialog id="quick-jump" aria-label="Search portfolio">
+  <div class="search-bar">
+    <input autofocus type="text" role="combobox" aria-label="Search sections and projects"
+      placeholder="Find a section or project" autocomplete="off" spellcheck="false"
+      aria-controls="destinations" aria-expanded="true" aria-autocomplete="list" />
+    <button type="button" aria-label="Close search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="m5 5 14 14M5 19 19 5"/>
+      </svg>
+    </button>
+  </div>
+  <div class="results" id="destinations" role="listbox" aria-label="Destinations">
+    {destinations.map(({name, href, type, keywords}, i) =>
+      <div role="option" id={`destination-${i}`} data-href={href} data-keywords={keywords} aria-selected="false">
+        <span>{name}</span><small>{type}</small>
+      </div>
+    )}
+  </div>
+  <p role="status"></p>
+</dialog>
+
+<style>
+  button{background:none;color:inherit;cursor:pointer;padding:0;border:0;min-height:44px}
+  .jump:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-width:32px}
+  button:hover{color:var(--gold)}
+  kbd{font:500 .8rem/1.55 'DM Sans Variable',sans-serif;white-space:nowrap;border:1px solid #ffffff55;border-radius:.3rem;padding:.05rem .4rem}
+  :global(html:has(#quick-jump[open])){overflow:hidden}
+  dialog{background:#101824;color:var(--ivory);border:1px solid var(--rule);border-radius:1.2rem;padding:0;width:min(33rem,92vw);margin:clamp(1rem,15dvh,10rem) auto auto;box-shadow:0 2rem 6rem #0008}
+  dialog::backdrop{background:#030812ba;backdrop-filter:blur(6px)}
+  .search-bar{display:flex;align-items:center;gap:.5rem;padding:.7rem .8rem .7rem 1.4rem;border-bottom:1px solid var(--rule)}
+  .search-bar:focus-within{border-color:var(--gold)}
+  .search-bar button{display:grid;place-items:center;width:44px}
+  .search-bar button:focus-visible{outline-offset:-4px}
+  input{font:inherit;font-size:1.1rem;flex:1;min-width:0;padding:.5rem 0;border:0;outline:none;color:inherit;background:transparent;caret-color:var(--gold)}
+  input::placeholder,small,p{color:var(--dim)}
+  .results{max-height:calc(80dvh - 5rem);overflow:auto;padding:.55rem;overscroll-behavior:contain}
+  [role=option]:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem;border-radius:.65rem;cursor:pointer;font-size:1.05rem}
+  [role=option]:hover{background:#ffffff0d}
+  [aria-selected=true],[aria-selected=true]:hover{color:var(--gold);background:#ffba631a}
+  small{font-size:.85rem;font-weight:400}
+  p:not(:empty){padding:.25rem 1.4rem 1.4rem}
+  @media(max-width:799px){kbd{display:none}}
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not([data-motion=off])) dialog[open]{animation:appear .16s ease-out}
+    @keyframes appear{from{opacity:0;transform:translateY(-.5rem)}}
+  }
+</style>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('.jump')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#quick-jump')!;
+  const field = dialog.querySelector('input')!;
+  const rows = Array.from(dialog.querySelectorAll<HTMLElement>('[role=option]'));
+  const feedback = dialog.querySelector('p')!;
+  let matches = rows;
+  let current = 0;
+  let previous: HTMLElement | null = null;
+
+  function select(index: number) {
+    current = matches.length ? (index + matches.length) % matches.length : 0;
+    const active = matches[current];
+    for (const row of rows) row.setAttribute('aria-selected', String(row === active));
+    if (active) {
+      field.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else field.removeAttribute('aria-activedescendant');
+  }
+
+  function filter() {
+    const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, '');
+    const query = normalize(field.value);
+    matches = rows.filter(row => {
+      row.hidden = !normalize(`${row.textContent} ${row.dataset.keywords}`).includes(query);
+      return !row.hidden;
+    });
+    feedback.textContent = matches.length ? '' : 'No matches. Try a project name or technology.';
+    select(0);
+  }
+
+  function openSearch() {
+    previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    field.value = '';
+    dialog.showModal();
+    field.focus();
+    filter();
+  }
+
+  function visit(row: HTMLElement | undefined) {
+    if (!row?.dataset.href) return;
+    dialog.close();
+    window.location.assign(row.dataset.href);
+  }
+
+  if (typeof dialog.showModal === 'function') {
+    trigger.hidden = false;
+    if (/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent)) trigger.querySelector('kbd')!.textContent = '⌘ K';
+    trigger.addEventListener('click', openSearch);
+    dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => previous?.focus({ preventScroll: true }));
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    rows.forEach(row => row.addEventListener('click', () => visit(row)));
+    field.addEventListener('input', filter);
+    field.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter') visit(matches[current]);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        select(current + (event.key === 'ArrowDown' ? 1 : -1));
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (dialog.open) dialog.close();
+      else openSearch();
+    });
+  }
+</script>

@@ -1,0 +1,87 @@
+<canvas class="rain" aria-hidden="true"></canvas>
+<style>
+  .rain{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(95deg,#0004,black 65%)}
+</style>
+<script>
+  const scene = document.querySelector<HTMLElement>('.hero')!;
+  const canvas = scene.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d');
+  const button = scene.querySelector<HTMLButtonElement>('.motion')!;
+  const root = document.documentElement;
+  const clock = scene.querySelector('time')!;
+  const india = new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit' });
+  function updateClock(){
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = india.format(now);
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Keep the phone composition static and stop drawing outside the hero.
+  const cinematic = matchMedia('(min-width:901px) and (prefers-reduced-motion:no-preference)');
+  let visible = false, frame = 0, last = 0;
+  let drops: {x:number;y:number;depth:number}[] = [];
+  const paused = () => root.dataset.motion === 'off';
+  function resize(){
+    canvas.width = Math.min(1900, scene.clientWidth);
+    canvas.height = Math.round(canvas.width * scene.clientHeight / scene.clientWidth);
+    drops = Array.from({length:Math.min(360,Math.round(canvas.width*canvas.height/4500))},
+      () => ({x:Math.random()*canvas.width,y:Math.random()*canvas.height,depth:Math.random()**2}));
+  }
+  function draw(time:number){
+    if(!ctx) return;
+    frame = requestAnimationFrame(draw);
+    if(time - last < 32) return;
+    const dt = Math.min(time-last,65);
+    last = time;
+    const {width:w,height:h} = canvas;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle = '#dcecff';
+    for(const drop of drops){
+      const {depth:d} = drop;
+      const fall = dt * (.42 + .62*d);
+      drop.y += fall;
+      drop.x -= fall*.16;
+      if(drop.x < 0) drop.x += w;
+      if(drop.y > h+32){drop.y = -32; drop.x = Math.random()*w}
+      const length = 7 + d*24;
+      ctx.globalAlpha = .12 + .18*d;
+      ctx.lineWidth = .55 + d*.6;
+      ctx.beginPath();
+      ctx.moveTo(drop.x,drop.y);
+      ctx.lineTo(drop.x+length*.16,drop.y-length);
+      ctx.stroke();
+    }
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    const active = cinematic.matches && !paused();
+    button.hidden = !cinematic.matches;
+    const label = paused() ? 'Play motion' : 'Pause motion';
+    button.title = label;
+    button.setAttribute('aria-label',label);
+    canvas.hidden = !active;
+    if(active && visible && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  button.onclick = () => {
+    root.dataset.motion = paused() ? 'on' : 'off';
+    try { localStorage.setItem('portfolio-motion',root.dataset.motion); } catch {}
+    sync();
+  };
+  new ResizeObserver(resize).observe(scene);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(scene);
+  cinematic.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pageshow',sync);
+  scene.addEventListener('pointermove',event=>{
+    if(!cinematic.matches || paused() || event.pointerType !== 'mouse') return;
+    scene.style.setProperty('--shift-x', (0.5 - event.clientX/innerWidth)*19+'px');
+    scene.style.setProperty('--shift-y', (0.5 - event.clientY/innerHeight)*13+'px');
+  });
+  scene.addEventListener('pointerleave',()=>{
+    scene.style.removeProperty('--shift-x');
+    scene.style.removeProperty('--shift-y');
+  });
+  sync();
+</script>

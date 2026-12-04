@@ -1,0 +1,31 @@
+---
+import Layout from '../components/Layout.astro';
+import Ambience from '../components/Ambience.astro';
+import Work from '../components/Work.astro';
+import Weather from '../components/Weather.astro';
+import '../styles/hero.css';
+---
+<Layout title="Kingshuk Adhikari — Web & Mobile Developer" description="Explore Kingshuk Adhikari’s web and mobile projects, from an Android civic reporting prototype to a hackathon-winning project in Kolkata.">
+  <div slot="sound" class="sound"><Ambience/></div>
+  <section class="hero" aria-label="Introduction">
+    <img class="street" src="/kolkata-1672.webp" srcset="/kolkata-960.webp 960w, /kolkata-1672.webp 1672w" sizes="(max-width:600px) 165vw, 100vw" width="1672" height="941" alt="" fetchpriority="high"/>
+    <Weather/>
+    <div class="intro wrap">
+      <h1>Kingshuk<br/><em>Adhikari</em><span>.</span></h1>
+      <p>I build web and mobile apps.</p>
+      <a class="action" href="#work">View my work</a>
+    </div>
+    <div class="scene-info wrap">
+      <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Kolkata, India</div>
+      <time id="kolkata" aria-label="Local time in Kolkata"></time>
+      <a href="#work" class="scroll">Scroll to explore<i></i></a>
+      <button hidden class="motion" aria-label="Pause motion" title="Pause motion">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
+          <path class="play" d="M5 3v14l12-7z"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+  <Work/>
+</Layout>

@@ -1,0 +1,48 @@
+---
+import {projects} from '../data/projects';
+import Artwork from './Artwork.astro';
+---
+<section id="work" class="wrap" aria-labelledby="selected">
+  <h2 id="selected">Selected <em>work</em></h2>
+  {projects.map((project,i)=>
+    <article class:list={['project',{lead:i===0}]}>
+      <div class="art" style={`--visual: art-${project.slug}`}><Artwork slug={project.slug}/></div>
+      <div class="copy">
+        <p class="meta">{project.status}</p>
+        <h3><a href={`/work/${project.slug}/`}>{project.name}</a></h3>
+        {project.slug !== 'pantrychef' && <p class="summary">{project.summary}</p>}
+        {i===0&&<p class="tools">React Native · Expo · FastAPI</p>}
+        <span class="read" aria-hidden="true">View project</span>
+      </div>
+    </article>
+  )}
+</section>
+<section id="about" class="wrap">
+  <h2>About <em>me</em></h2>
+  <div>
+    <p>I’m Kingshuk, a third-year B.Tech student studying Computer Science and Engineering at B.P. Poddar Institute of Management and Technology in Kolkata.</p>
+    <p>I build practical web and mobile apps. For CivicLens AI, I used React Native and Expo for Android and FastAPI for the backend.</p>
+    <p>Hackathons taught me to narrow an idea down to one problem and build a prototype around it.</p>
+    <p>I’m looking for a web or mobile development internship.</p>
+  </div>
+</section>
+<style>
+  section{padding-top:clamp(4rem,7vw,8rem)}
+  h2{font-size:clamp(4rem,7vw,8rem);margin-bottom:.55em}
+  h2 em{color:var(--gold)}
+  .project,#about{display:grid;grid-template-columns:32% 1fr;gap:7%;align-items:center;border-top:1px solid var(--rule);padding-block:clamp(2.5rem,4vw,5rem);position:relative}
+  .lead{grid-template-columns:36% 1fr;padding-block:clamp(3rem,6vw,7rem)}
+  .lead .art{order:1}
+  .meta{color:var(--gold)}
+  h3{font-size:clamp(3.5rem,5vw,6rem);margin:.18em 0}
+  .lead h3{font-size:clamp(4rem,6vw,7rem)}
+  h3 a:after{content:'';position:absolute;inset:0;z-index:1}
+  .summary,.tools{font-size:clamp(1.05rem,1.4vw,1.4rem);line-height:1.55;max-width:39ch;color:var(--dim)}
+  .tools{font-size:1rem;margin-top:1rem}
+  .read{display:inline-block;margin-top:1.6rem;border-bottom:1px solid var(--gold);padding-bottom:.25rem}
+  article:hover .read{color:var(--gold)}
+  #about{align-items:start;padding-block:clamp(4rem,8vw,9rem)}
+  #about p{font-size:clamp(1.25rem,2vw,2rem);letter-spacing:-.025em;line-height:1.45;max-width:46ch;text-wrap:pretty}
+  #about p+p{margin-top:1em;color:var(--dim)}
+  @media(max-width:900px){.project,.lead,#about{grid-template-columns:1fr;gap:2rem}.lead .art{order:0}.art{max-width:38rem}.summary{max-width:48ch}h2{margin:0 0 2rem}#about h2{margin:0}}
+</style>

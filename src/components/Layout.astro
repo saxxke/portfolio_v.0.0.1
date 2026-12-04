@@ -1,0 +1,42 @@
+---
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource-variable/dm-sans/index.css';
+import '../styles/global.css';
+import QuickJump from './QuickJump.astro';
+import '../styles/motion.css';
+interface Props { title: string; description: string }
+const {title, description} = Astro.props;
+const image = Astro.site ? new URL('/kolkata.jpg', Astro.site) : '/kolkata.jpg';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <script is:inline>
+      try {
+        if (localStorage.getItem('portfolio-motion') === 'off') document.documentElement.dataset.motion = 'off';
+      } catch {}
+    </script>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <link rel="icon" href="/ka.svg"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <meta name="theme-color" content="#090e17"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:image" content={image}/>
+    <meta property="og:image:alt" content="A Kolkata tram on a wet street at blue hour"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+  </head>
+  <body id="top">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="wrap">
+      <a class="mark" href="/" aria-label="Kingshuk Adhikari home">K<span>A</span><b>.</b></a>
+      <nav aria-label="Main"><a href="/#work">Work</a><a href="/#about">About</a><QuickJump/><slot name="sound"/></nav>
+    </header>
+    <main id="main"><slot/></main>
+    <footer class="wrap"><span>© {new Date().getFullYear()} Kingshuk Adhikari</span><a href="#top">Back to top</a></footer>
+  </body>
+</html>

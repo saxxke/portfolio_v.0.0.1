@@ -1,0 +1,111 @@
+<button type="button" class="ambience" aria-label="Sound" aria-pressed="false" hidden>
+  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  <span data-label>Sound off</span>
+</button>
+
+<style>
+  .ambience:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .9375rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ambience:hover { color: #ffbb62; }
+  .wave { display: flex; align-items: center; gap: 2px; height: 18px; }
+  i { width: 2px; height: 6px; border-radius: 1px; background: #ffbb62; }
+  i:nth-child(2) { height: 12px; animation-delay: -.3s; }
+  i:nth-child(3) { height: 17px; animation-delay: -.6s; }
+  i:nth-child(4) { height: 10px; animation-delay: -.15s; }
+  i:nth-child(5) { height: 7px; animation-delay: -.45s; }
+  @media (prefers-reduced-motion: no-preference) {
+    [aria-pressed="true"] i {
+      animation-name: patter;
+      animation-duration: .72s;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+    }
+    @keyframes patter { to { transform: scaleY(.32); } }
+  }
+</style>
+
+<script>
+  // A soft wash of filtered noise with individual drops in each stereo channel.
+  function rain(ctx: AudioContext) {
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(2, rate * 12, rate);
+    for (let channel = 0; channel < 2; channel++) {
+      const samples = buffer.getChannelData(channel);
+      let low = 0, high = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const noise = Math.random() * 2 - 1;
+        low += .055 * (noise - low);
+        high += .48 * (noise - high);
+        samples[i] = low + high * .16;
+      }
+      for (let drop = 0; drop < 1250; drop++) {
+        const start = Math.floor(Math.random() * samples.length);
+        const pitch = (650 + Math.random() * 3300) * 2 * Math.PI / rate;
+        const volume = .04 + .37 * Math.random() ** 4;
+        const decay = Math.exp(-1 / (rate * (.003 + .009 * Math.random())));
+        let amplitude = volume;
+        for (let j = 0; amplitude > .001; j++) {
+          samples[(start + j) % samples.length] += amplitude *
+            (Math.sin(pitch * j) * .55 + Math.random() - .5);
+          amplitude *= decay;
+        }
+      }
+    }
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    return gain;
+  }
+
+  const button = document.querySelector<HTMLButtonElement>('.ambience');
+  if (button && 'AudioContext' in window) {
+    const label = button.querySelector<HTMLElement>('[data-label]')!;
+    let ctx: AudioContext | undefined;
+    let gain: GainNode | undefined;
+    let enabled = false;
+    let stopTimer: number;
+    button.hidden = false;
+
+    const sync = () => {
+      if (!ctx || !gain) return;
+      window.clearTimeout(stopTimer);
+      const playing = enabled && !document.hidden;
+      gain.gain.setTargetAtTime(playing ? .14 : 0, ctx.currentTime, playing ? .25 : .035);
+      if (playing) {
+        void ctx.resume().catch(() => {
+          enabled = false;
+          sync();
+        });
+      } else if (document.hidden) {
+        void ctx.suspend();
+      } else {
+        stopTimer = window.setTimeout(() => ctx?.suspend(), 200);
+      }
+      button.setAttribute('aria-pressed', String(enabled));
+      label.textContent = enabled ? 'Sound on' : 'Sound off';
+    };
+    button.addEventListener('click', () => {
+      ctx ??= new AudioContext();
+      gain ??= rain(ctx);
+      enabled = !enabled;
+      sync();
+    });
+    document.addEventListener('visibilitychange', sync);
+  }
+</script>

@@ -1,0 +1,51 @@
+/* Each project keeps its artwork as it opens into a case study. */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto }
+  html:not([data-motion=off]) .art { view-transition-name:var(--visual) }
+  ::view-transition-group(*) {animation-duration:.48s;animation-timing-function:cubic-bezier(.23,.78,.24,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+  .action {transition:transform .35s,box-shadow .35s,background .35s}
+  .action:is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:0 7px 30px #ffb15b3d}
+  .action:active{transform:scale(.97)}
+  nav > a {position:relative}
+  nav > a:after{content:'';position:absolute;inset:auto 0 -.4rem;height:1px;background:var(--gold);transform-origin:left;transform:scaleX(0);transition:transform .25s}
+  nav > a:is(:hover,:focus-visible):after{transform:scaleX(1)}
+  .project .art,.project h3,.read {transition:scale .6s,translate .55s,color .28s}
+  .project:is(:hover,:focus-within) .art {scale:1.025}
+  .project:is(:hover,:focus-within) h3 {color:var(--gold)}
+  .project:is(:hover,:focus-within) .read {translate:.55rem 0}
+  .project:is(:hover,:focus-within) .devpulse path {animation:wave 1.6s ease-in-out alternate infinite;transform-origin:center}
+  .project:is(:hover,:focus-within) .devpulse path:nth-child(odd){animation-delay:-.55s}
+  .project:is(:hover,:focus-within) .pantrychef path:nth-last-child(-n+3){animation:steam 1.9s ease-out infinite}
+  .project:is(:hover,:focus-within) .pantrychef path:last-child{animation-delay:-1s}
+  .project:is(:hover,:focus-within) .cna-system>g {animation:spin 24s linear infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes steam{0%{opacity:0;translate:0 6px}35%{opacity:1}100%{opacity:0;translate:3px -17px}}
+  @keyframes wave{to{transform:scaleY(.68)}}
+  @keyframes spin{to{rotate:360deg}}
+  @supports (animation-timeline:view()){
+    #work>h2,.project,#about>*,.opening~section{
+      animation:arrive linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 85%;
+    }
+    @keyframes arrive{from{opacity:.32;translate:0 38px}to{opacity:1;translate:0 0}}
+    body:before{content:'';position:fixed;inset:0 0 auto;height:2px;z-index:9;background:var(--gold);transform-origin:left;animation:progress linear both;animation-timeline:scroll()}
+    @keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){
+  .street{scale:1.025;translate:var(--shift-x,0) var(--shift-y,0);transition:translate 1.35s cubic-bezier(.2,.7,.1,1)}
+  .intro h1,.intro p,.intro .action{animation:opening 1.05s cubic-bezier(.18,.8,.28,1) backwards}
+  .intro p{animation-delay:.09s}
+  .intro .action{animation-delay:.17s}
+  @keyframes opening{from{translate:0 25px;opacity:.94}}
+  .scroll i{position:relative;overflow:hidden;background:#ffba6355}
+  .scroll i:before{content:'';position:absolute;inset:0;background:var(--gold);animation:guide 2.2s infinite}
+  @keyframes guide{0%{translate:0 -100%}65%,100%{translate:0 100%}}
+}
+html[data-motion=off]{scroll-behavior:auto}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation:none!important;transition:none!important}
+html[data-motion=off]::view-transition-group(*),html[data-motion=off]::view-transition-old(*),html[data-motion=off]::view-transition-new(*){animation:none!important;transition:none!important}
+html[data-motion=off] .street,html[data-motion=off] .project :is(.art,h3,.read){scale:none;translate:none}
+html[data-motion=off] body:before{display:none}
+

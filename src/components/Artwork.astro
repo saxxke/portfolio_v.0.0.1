@@ -1,0 +1,26 @@
+---
+import Flow from './Flow.astro';
+const {slug} = Astro.props as {slug:string};
+---
+{slug === 'civiclens-ai' ? <Flow/> :
+<svg class={slug} viewBox="0 0 360 180" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+  {slug === 'pantrychef' ?
+    <g stroke-linecap="round">
+      {Array.from({length:7},(_,i)=><path d={`M${103+i*6} 90 Q${110+i*6} 144 180 151 Q${250-i*6} 144 ${257-i*6} 90Z`} opacity={1-i*.105}/>)}
+      <path d="M155 155h50M102 85h156"/>
+      {[148,173,198].map(x=><path d={`M${x} 73c28-18-19-24 12-45`}/>)}
+    </g> : slug === 'devpulse' ?
+    <g>{Array.from({length:22},(_,i)=><path d={`M-5 93 C75 ${40+i*4} 119 ${217-i*8} 179 90 S245 ${-50+i*10} 365 90`} opacity={.45+i*.024}/>)}</g> :
+    <g><g transform="translate(180 90)">
+      {Array.from({length:15},(_,i)=><g transform={`rotate(${24*i})`}>
+        <path d="M0-70 52 47M0-70 67-22" opacity=".5"/>
+        <circle cy="-70" r="3.7" fill="currentColor"/>
+      </g>)}
+    </g></g>}
+</svg>}
+<style>
+  svg{display:block;width:100%;height:auto}
+  .pantrychef{color:#ffc572;background:#291d17}
+  .devpulse{color:#93baff;background:#101e38}
+  .cna-system{color:#a8ddcf;background:#0e2426}
+</style>

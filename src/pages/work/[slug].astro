@@ -1,0 +1,68 @@
+---
+import Layout from '../../components/Layout.astro';
+import Artwork from '../../components/Artwork.astro';
+import {projects} from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project,i)=>({params:{slug:project.slug},props:{project,next:projects[(i+1)%projects.length]}}));
+}
+const {project,next}=Astro.props;
+---
+<Layout title={`${project.name} — Kingshuk Adhikari`} description={project.summary}>
+  <article class="wrap">
+    <div class="opening">
+      <div>
+        <p class="meta">{project.status}</p>
+        <h1>{project.name}<span>.</span></h1>
+        <p class="summary">{project.summary}</p>
+        <button id="share" hidden>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 1 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 1 0 7 7l1.7-1.7"/>
+          </svg>
+          <span aria-live="polite">Copy project link</span>
+        </button>
+      </div>
+      <div class="art" style={`--visual: art-${project.slug}`}><Artwork slug={project.slug}/></div>
+    </div>
+    {project.captures?.map(capture=><img {...capture} loading="lazy"/>)}
+    {project.sections.map(([heading,body])=>
+      <section><h2>{heading}</h2><p>{body}</p></section>
+    )}
+    <aside><a href="/#work">All projects</a><a href={`/work/${next.slug}/`}>Next project · {next.name}</a></aside>
+  </article>
+</Layout>
+<script>
+  const share = document.querySelector<HTMLButtonElement>('#share')!;
+  if (navigator.clipboard) {
+    share.hidden = false;
+    let timer: number;
+    share.onclick = async () => {
+      const label = share.querySelector('span')!;
+      try {
+        await navigator.clipboard.writeText(location.origin + location.pathname);
+        label.textContent = 'Link copied';
+      } catch {
+        label.textContent = 'Copy the URL from your browser';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => label.textContent = 'Copy project link', 2600);
+    };
+  }
+</script>
+<style>
+  #share:not([hidden]){display:flex;gap:.6rem;align-items:center;cursor:pointer;font:inherit;color:var(--gold);padding:.8rem 0;background:none;border:0;margin-top:1rem}
+  #share:hover{color:var(--ivory)}
+  article{padding-top:clamp(9rem,14vw,15rem)}
+  .opening,section{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:5%;padding-bottom:clamp(3rem,7vw,8rem)}
+  .meta{color:var(--gold)}
+  h1{font-size:clamp(4rem,7.4vw,8.8rem);margin:.2em 0}
+  .summary{max-width:34ch;font-size:clamp(1.3rem,1.8vw,2rem)}
+  section,aside{border-top:1px solid var(--rule);align-items:start;padding-block:clamp(2rem,4vw,4rem)}
+  h2{font-size:clamp(2.4rem,3.8vw,4rem)}
+  p:not(.meta){color:var(--dim);line-height:1.55;text-wrap:pretty}
+  section p{font-size:clamp(1.1rem,1.5vw,1.6rem);max-width:50ch}
+  aside{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  aside a{border-bottom:1px solid var(--gold);padding-bottom:.3rem}
+  img{width:100%;height:auto;margin-bottom:3rem}
+  @media(max-width:950px){.opening,section{grid-template-columns:1fr;gap:1rem}.opening{gap:2rem}h1{font-size:min(16vw,7rem)}aside{font-size:.94rem}}
+</style>

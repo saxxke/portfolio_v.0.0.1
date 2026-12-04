@@ -1,0 +1,34 @@
+<figure aria-label="CivicLens reporting flow">
+  <svg viewBox="0 0 600 185" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+    <g stroke="#54739a" opacity=".3" stroke-width="1">
+      {Array.from({length:13},(_,i)=><path d={`M${i*65-200} 195l230 -210`}/>)}
+      {Array.from({length:13},(_,i)=><path d={`M${i*65} 195l-230 -210`}/>)}
+    </g>
+    <g stroke="#fff9ed" fill="#101d30" stroke-linejoin="round">
+      <rect x="118" y="30" width="64" height="118" rx="10"/>
+      <path d="M140 38h20M143 139h14" stroke-linecap="round"/>
+      <rect x="387" y="42" width="126" height="84" rx="7"/>
+      <path d="M450 126v16m-25 0h50m-88-32h126"/>
+    </g>
+    <path d="M182 90h205" stroke-dasharray="5 8" opacity=".55"/>
+    <g class="report"><circle cx="194" cy="90" r="11" fill="currentColor" opacity=".17"/><circle cx="194" cy="90" r="4" fill="currentColor"/></g>
+    <g transform="translate(150 86)">
+      <path d="M0 20Q-16 2-16-5a16 16 0 1 1 32 0Q16 2 0 20Z"/><circle cy="-5" r="5"/>
+    </g>
+    <path d="M427 77q23-29 46 0-23 28-46 0Z"/><circle cx="450" cy="77" r="7"/>
+  </svg>
+  <figcaption><span>Resident submits report</span><span>Officer reviews report</span></figcaption>
+</figure>
+<style>
+  figure{background:#101d30;padding:clamp(2rem,5vw,5rem) 0;color:var(--gold)}
+  svg{display:block;width:100%;mask-image:linear-gradient(transparent,black 22%,black 78%,transparent)}
+  figcaption{display:grid;grid-template-columns:1fr 1fr;text-align:center;color:var(--ivory);font-size:clamp(1rem,1.3vw,1.35rem)}
+  span{max-width:13em;padding:0 .6em;margin:auto;text-wrap:balance}
+  @media(min-width:901px) and (prefers-reduced-motion:no-preference){
+    @supports (animation-timeline:view()){
+      figure{view-timeline:--flow}
+      .report{animation:travel linear both;animation-timeline:--flow;animation-range:entry 25% cover 50%}
+      @keyframes travel{to{transform:translateX(180px)}}
+    }
+  }
+</style>
